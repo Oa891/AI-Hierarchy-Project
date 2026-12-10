@@ -1,0 +1,376 @@
+:root {
+  --bg: #07111f;
+  --surface: #0d1b2d;
+  --surface2: #12243a;
+  --text: #edf8ff;
+  --muted: #9ab1c7;
+  --accent: #19cfff;
+  --accent2: #557dff;
+  --border: rgba(77,190,255,.18);
+  --glow: rgba(0,190,255,.25);
+}
+
+body.light {
+  --bg: #edf5fb;
+  --surface: #ffffff;
+  --surface2: #e1edf7;
+  --text: #10273d;
+  --muted: #557087;
+  --accent: #008fc9;
+  --accent2: #4267df;
+  --border: rgba(0,120,190,.18);
+  --glow: rgba(0,140,210,.12);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background .3s, color .3s;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background:
+    linear-gradient(90deg,
+      transparent 49.5%,
+      var(--border) 50%,
+      transparent 50.5%),
+    linear-gradient(0deg,
+      transparent 49.5%,
+      var(--border) 50%,
+      transparent 50.5%);
+  background-size: 45px 45px;
+  mask-image: linear-gradient(
+    to bottom, transparent, black, transparent
+  );
+  pointer-events: none;
+}
+
+#circuit {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.container {
+  width: min(1100px, 92%);
+  margin: auto;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: blur(15px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav {
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.logo {
+  color: var(--accent);
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+button, .btn {
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  padding: 11px 15px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: .25s ease;
+}
+
+button:hover, .btn:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 18px var(--glow);
+  transform: translateY(-2px);
+}
+
+.menu {
+  display: none;
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+}
+
+.menu.open {
+  display: block;
+}
+
+.menu a {
+  display: block;
+  text-decoration: none;
+  color: var(--text);
+  padding: 12px;
+  border-radius: 9px;
+  transition: .2s;
+}
+
+.menu a:hover, .menu a.active {
+  color: var(--accent);
+  background: var(--surface2);
+}
+
+.hero {
+  padding: 85px 0 55px;
+  text-align: center;
+}
+
+.eyebrow {
+  color: var(--accent);
+  letter-spacing: 3px;
+  font-size: 12px;
+  margin-bottom: 18px;
+}
+
+h1 {
+  font-size: clamp(32px, 7vw, 65px);
+  line-height: 1.35;
+  margin-bottom: 18px;
+}
+
+h2 {
+  font-size: clamp(23px, 5vw, 34px);
+  margin-bottom: 18px;
+}
+
+h3 {
+  margin-bottom: 12px;
+}
+
+.gradient {
+  background: linear-gradient(
+    90deg, var(--accent), var(--accent2)
+  );
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+p {
+  color: var(--muted);
+  line-height: 2;
+  margin-bottom: 14px;
+}
+
+.section {
+  padding: 35px 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 17px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 8px 30px var(--glow);
+  transition: .3s ease;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  border-color: var(--accent);
+}
+
+.card p:last-child {
+  margin-bottom: 0;
+}
+
+.tag {
+  display: inline-block;
+  color: var(--accent);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  padding: 6px 12px;
+  border-radius: 30px;
+  font-size: 12px;
+  margin-bottom: 13px;
+}
+
+.cta {
+  display: inline-block;
+  background: linear-gradient(100deg, #087fb9, #4267df);
+  color: white;
+  text-decoration: none;
+  border-radius: 12px;
+  padding: 13px 22px;
+  margin: 7px;
+  transition: .25s;
+}
+
+.cta:hover {
+  box-shadow: 0 0 25px var(--glow);
+  transform: translateY(-3px);
+}
+
+.article {
+  padding: 35px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  margin: 20px 0;
+  line-height: 2;
+}
+
+.article strong {
+  color: var(--accent);
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 480px;
+  background: var(--surface);
+}
+
+th, td {
+  border: 1px solid var(--border);
+  padding: 13px;
+  text-align: right;
+}
+
+th {
+  color: var(--accent);
+  background: var(--surface2);
+}
+
+footer {
+  text-align: center;
+  padding: 30px;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+  margin-top: 60px;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity .7s, transform .7s;
+}
+
+.reveal.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.chat-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.messages {
+  min-height: 230px;
+  max-height: 400px;
+  overflow-y: auto;
+  padding: 12px;
+  background: var(--surface2);
+  border-radius: 14px;
+}
+
+.message {
+  padding: 12px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  max-width: 90%;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.message.user {
+  background: #12466a;
+  color: white;
+  margin-right: auto;
+}
+
+.message.bot {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  margin-left: auto;
+}
+
+.chat-input {
+  display: flex;
+  gap: 8px;
+}
+
+.chat-input input {
+  min-width: 0;
+  flex: 1;
+  padding: 13px;
+  background: var(--surface2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero {
+    padding: 55px 0 35px;
+  }
+
+  .article {
+    padding: 20px;
+  }
+
+  .nav {
+    min-height: 62px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+  }
