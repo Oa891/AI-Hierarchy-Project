@@ -1,3 +1,4 @@
+
 const pages = {
   home: {
     title: "الهيكل التسلسلي للذكاء الاصطناعي",
@@ -140,6 +141,8 @@ function makeNavigation() {
 }
 
 function makeSections(data) {
+  if (!data || !Array.isArray(data.sections)) return "";
+
   return data.sections.map(section => `
     <article class="card reveal">
       <span class="tag">AI HIERARCHY</span>
@@ -149,102 +152,17 @@ function makeSections(data) {
   `).join("");
 }
 
-function renderPage() {
-  const root = document.getElementById("app");
-  const data = pages[currentPage];
-
-  const content = currentPage === "neo"
-    ? `
-      <section class="section">
-        <div class="grid">
-          ${assistantCards()}
-        </div>
-      </section>
-      <section id="assistant-chat" class="section">
-        <div class="card chat-box">
-          <h2 id="assistant-title">NEO AI</h2>
-          <div id="messages" class="messages">
-            <div class="message bot">
-              أهلاً بك! اختر مساعدًا وابدأ محادثتك.
-            </div>
-          </div>
-          <div class="chat-input">
-            <input id="chat-input"
-              placeholder="اكتب سؤالك هنا...">
-            <button id="send-btn">إرسال</button>
-            <button id="voice-btn">🎙️</button>
-          </div>
-          <button id="speak-btn">إيقاف الصوت</button>
-        </div>
-      </section>
-    `
-    : currentPage === "quiz"
-      ? `<section class="section">
-          ${makeSections(data)}
-          <div class="card">
-            <h2>الاختبار التفاعلي</h2>
-            <div id="quiz-area"></div>
-          </div>
-        </section>`
-      : `
-        <section class="section grid">
-          ${makeSections(data)}
-        </section>
-        ${currentPage === "comparisons" ? comparisonTable() : ""}
-      `;
-
-  root.innerHTML = `
-    <canvas id="circuit"></canvas>
-
-    <header>
-      <div class="container nav">
-        <div class="logo">AI HIERARCHY</div>
-        <div class="nav-actions">
-          <button id="theme-btn">☀️ / 🌙</button>
-          <button id="menu-btn">☰</button>
-        </div>
-      </div>
-      <nav id="menu" class="menu container">
-        ${makeNavigation()}
-      </nav>
-    </header>
-
-    <main class="container">
-      <section class="hero">
-        <div class="eyebrow">
-          ARTIFICIAL INTELLIGENCE STRUCTURE
-        </div>
-        <h1>
-          <span class="gradient">${data ? data.title : "NEO AI"}</span>
-        </h1>
-        <p>${data ? data.subtitle : "Choose your intelligent assistant"}</p>
-        <a class="cta" href="introduction.html">
-          اكتشف المزيد
-        </a>
-      </section>
-
-      ${content}
-    </main>
-
-    <footer>
-      AI HIERARCHY PROJECT
-      <p>Educational Technology Experience</p>
-    </footer>
-  `;
-
-  setupControls();
-}
-
 function assistantCards() {
   return [
-    ["brain-circuit", "AI Assistant", "مساعد الذكاء الاصطناعي", "ai"],
-    ["code", "Software Assistant", "مساعد البرمجيات والبرمجة", "software"],
-    ["shield", "Cybersecurity Assistant", "مساعد الأمن السيبراني", "cyber"]
+    ["AI Assistant", "مساعد الذكاء الاصطناعي", "ai"],
+    ["Software Assistant", "مساعد البرمجيات والبرمجة", "software"],
+    ["Cybersecurity Assistant", "مساعد الأمن السيبراني", "cyber"]
   ].map(item => `
     <button class="card assistant-choice"
-      data-assistant="${item[3]}">
-      <h2>${item[1]}</h2>
-      <p>${item[2]}</p>
+      type="button"
+      data-assistant="${item[2]}">
+      <h2>${item[0]}</h2>
+      <p>${item[1]}</p>
       <span class="tag">START CHAT</span>
     </button>
   `).join("");
@@ -286,6 +204,133 @@ function comparisonTable() {
   `;
 }
 
+function renderPage() {
+  const root = document.getElementById("app");
+
+  if (!root) {
+    document.body.innerHTML = `
+      <h2 style="color:red;text-align:center;padding:30px">
+        Error: عنصر app غير موجود في صفحة HTML
+      </h2>
+    `;
+    return;
+  }
+
+  const data = pages[currentPage];
+
+  if (!data && currentPage !== "neo") {
+    root.innerHTML = `
+      <div style="text-align:center;padding:50px">
+        <h1>الصفحة غير موجودة</h1>
+        <a href="index.html">العودة للرئيسية</a>
+      </div>
+    `;
+    return;
+  }
+
+  let content = "";
+
+  if (currentPage === "neo") {
+    content = `
+      <section class="section">
+        <div class="grid">
+          ${assistantCards()}
+        </div>
+      </section>
+
+      <section id="assistant-chat" class="section">
+        <div class="card chat-box">
+          <h2 id="assistant-title">NEO AI</h2>
+
+          <div id="messages" class="messages">
+            <div class="message bot">
+              أهلاً بك! اختر مساعدًا وابدأ محادثتك.
+            </div>
+          </div>
+
+          <div class="chat-input">
+            <input id="chat-input"
+              placeholder="اكتب سؤالك هنا...">
+            <button id="send-btn" type="button">إرسال</button>
+            <button id="voice-btn" type="button">🎙️</button>
+          </div>
+
+          <button id="speak-btn" type="button">إيقاف الصوت</button>
+        </div>
+      </section>
+    `;
+  } else if (currentPage === "quiz") {
+    content = `
+      <section class="section">
+        ${makeSections(data)}
+
+        <div class="card">
+          <h2>الاختبار التفاعلي</h2>
+          <div id="quiz-area"></div>
+        </div>
+      </section>
+    `;
+  } else {
+    content = `
+      <section class="section grid">
+        ${makeSections(data)}
+      </section>
+
+      ${currentPage === "comparisons" ? comparisonTable() : ""}
+    `;
+  }
+
+  root.innerHTML = `
+    <canvas id="circuit"></canvas>
+
+    <header>
+      <div class="container nav">
+        <div class="logo">AI HIERARCHY</div>
+
+        <div class="nav-actions">
+          <button id="theme-btn" type="button">☀️ / 🌙</button>
+          <button id="menu-btn" type="button">☰</button>
+        </div>
+      </div>
+
+      <nav id="menu" class="menu container">
+        ${makeNavigation()}
+      </nav>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <div class="eyebrow">
+          ARTIFICIAL INTELLIGENCE STRUCTURE
+        </div>
+
+        <h1>
+          <span class="gradient">
+            ${data ? data.title : "NEO AI"}
+          </span>
+        </h1>
+
+        <p>
+          ${data ? data.subtitle : "Choose your intelligent assistant"}
+        </p>
+
+        <a class="cta" href="introduction.html">
+          اكتشف المزيد
+        </a>
+      </section>
+
+      ${content}
+    </main>
+
+    <footer>
+      AI HIERARCHY PROJECT
+      <p>Educational Technology Experience</p>
+    </footer>
+  `;
+
+  setupControls();
+}
+
 function setupControls() {
   const themeBtn = document.getElementById("theme-btn");
   const menuBtn = document.getElementById("menu-btn");
@@ -295,30 +340,57 @@ function setupControls() {
     document.body.classList.add("light");
   }
 
-  themeBtn.onclick = () => {
-    document.body.classList.toggle("light");
-    localStorage.setItem(
-      "ai-theme",
-      document.body.classList.contains("light")
-        ? "light" : "dark"
-    );
-  };
+  if (themeBtn) {
+    themeBtn.addEventListener("click", () => {
+      document.body.classList.toggle("light");
 
-  menuBtn.onclick = () => menu.classList.toggle("open");
+      localStorage.setItem(
+        "ai-theme",
+        document.body.classList.contains("light")
+          ? "light"
+          : "dark"
+      );
+    });
+  }
+
+  if (menuBtn && menu) {
+    menuBtn.addEventListener("click", () => {
+      menu.classList.toggle("open");
+    });
+  }
 
   if (currentPage === "neo") {
     document.querySelectorAll(".assistant-choice").forEach(btn => {
       btn.addEventListener("click", () => {
-        if (window.selectAssistant) {
+        if (typeof window.selectAssistant === "function") {
           window.selectAssistant(btn.dataset.assistant);
+        } else {
+          console.warn("assistant.js لم يتم تحميله بعد");
         }
       });
     });
   }
 
-  if (currentPage === "quiz" && window.startQuiz) {
-    window.startQuiz();
+  if (currentPage === "quiz") {
+    if (typeof window.startQuiz === "function") {
+      window.startQuiz();
+    } else {
+      document.addEventListener("quiz-ready", () => {
+        if (typeof window.startQuiz === "function") {
+          window.startQuiz();
+        }
+      }, { once: true });
+    }
   }
 }
 
+window.addEventListener("error", function(event) {
+  console.error("Website error:", event.message);
+});
+
+window.addEventListener("unhandledrejection", function(event) {
+  console.error("JavaScript promise error:", event.reason);
+});
+
 renderPage();
+       
