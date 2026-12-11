@@ -1,9 +1,10 @@
+
 const questions = [
   {
-    q: "ما هو المجال الأوسع؟",
-    a: ["DL", "AI", "ML"],
+    q: "ما هو المجال الأوسع في الهيكل التسلسلي؟",
+    a: ["التعلم العميق DL", "الذكاء الاصطناعي AI", "التعلم الآلي ML"],
     correct: 1,
-    explanation: "AI هو المجال الأوسع، ويشمل ML كأحد فروعه."
+    explanation: "AI هو المجال الأوسع، ويشمل التعلم الآلي ML كأحد فروعه."
   },
   {
     q: "ما معنى ML؟",
@@ -17,9 +18,9 @@ const questions = [
   },
   {
     q: "ما الذي يعتمد على الشبكات العصبية متعددة الطبقات؟",
-    a: ["DL", "HTML", "CSS"],
+    a: ["التعلم العميق DL", "HTML", "CSS"],
     correct: 0,
-    explanation: "DL يعتمد على شبكات عصبية ذات طبقات متعددة."
+    explanation: "التعلم العميق DL يعتمد على شبكات عصبية ذات طبقات متعددة."
   },
   {
     q: "ما معنى GenAI؟",
@@ -35,40 +36,55 @@ const questions = [
     q: "هل كل شبكة عصبية تعتبر تعلمًا عميقًا؟",
     a: ["نعم دائمًا", "لا"],
     correct: 1,
-    explanation: "ليس بالضرورة؛ التعلم العميق يعتمد على شبكات متعددة الطبقات."
+    explanation: "ليس بالضرورة؛ التعلم العميق يعتمد على شبكات عصبية متعددة الطبقات."
   }
 ];
 
 function startQuiz() {
   const area = document.getElementById("quiz-area");
 
+  if (!area) {
+    console.error("لم يتم العثور على quiz-area");
+    return;
+  }
+
   let index = 0;
   let score = 0;
+  let answered = false;
 
   function showQuestion() {
+    answered = false;
     const q = questions[index];
 
     area.innerHTML = `
-      <p>السؤال ${index + 1} من ${questions.length}</p>
+      <div class="quiz-progress">
+        السؤال ${index + 1} من ${questions.length}
+      </div>
+
       <h3>${q.q}</h3>
-      <div id="answers"></div>
-      <p id="feedback"></p>
-      <button id="next" disabled>السؤال التالي</button>
+
+      <div id="answers" class="quiz-answers"></div>
+
+      <p id="feedback" aria-live="polite"></p>
+
+      <button id="next" type="button" disabled>
+        السؤال التالي
+      </button>
     `;
 
     const answers = document.getElementById("answers");
 
     q.a.forEach((answer, i) => {
       const button = document.createElement("button");
+
+      button.type = "button";
       button.textContent = answer;
-      button.style.display = "block";
-      button.style.width = "100%";
-      button.style.margin = "8px 0";
+      button.className = "quiz-answer";
 
       button.onclick = () => {
-        if (document.getElementById("next").disabled === false) {
-          return;
-        }
+        if (answered) return;
+
+        answered = true;
 
         const correct = i === q.correct;
 
@@ -78,8 +94,14 @@ function startQuiz() {
           (correct ? "إجابة صحيحة! " : "إجابة غير صحيحة. ") +
           q.explanation;
 
-        answers.querySelectorAll("button").forEach(b => {
+        answers.querySelectorAll("button").forEach((b, j) => {
           b.disabled = true;
+
+          if (j === q.correct) {
+            b.classList.add("correct-answer");
+          } else if (j === i && !correct) {
+            b.classList.add("wrong-answer");
+          }
         });
 
         document.getElementById("next").disabled = false;
@@ -89,23 +111,47 @@ function startQuiz() {
     });
 
     document.getElementById("next").onclick = () => {
+      if (!answered) return;
+
       index++;
 
       if (index < questions.length) {
         showQuestion();
       } else {
-        area.innerHTML = `
-          <h2>انتهى الاختبار!</h2>
-          <p>نتيجتك: ${score} من ${questions.length}</p>
-          <button id="retry">إعادة الاختبار</button>
-        `;
-
-        document.getElementById("retry").onclick = () => {
-          index = 0;
-          score = 0;
-          showQuestion();
-        };
+        showResult();
       }
+    };
+  }
+
+  function showResult() {
+    const percentage = Math.round((score / questions.length) * 100);
+
+    area.innerHTML = `
+      <div class="quiz-result">
+        <h2>انتهى الاختبار!</h2>
+
+        <h3>نتيجتك: ${score} من ${questions.length}</h3>
+
+        <p>نسبة إجاباتك الصحيحة: ${percentage}%</p>
+
+        <p>
+          ${score === questions.length
+            ? "ممتاز! أجبت عن جميع الأسئلة بشكل صحيح."
+            : score >= 3
+              ? "أداء جيد! راجع بعض المفاهيم وحاول مرة أخرى."
+              : "حاول مراجعة صفحات الشرح ثم أعد الاختبار."}
+        </p>
+
+        <button id="retry" type="button">
+          إعادة الاختبار
+        </button>
+      </div>
+    `;
+
+    document.getElementById("retry").onclick = () => {
+      index = 0;
+      score = 0;
+      showQuestion();
     };
   }
 
@@ -113,3 +159,5 @@ function startQuiz() {
 }
 
 window.startQuiz = startQuiz;
+
+document.dispatchEvent(new Event("quiz-ready"));
