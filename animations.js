@@ -1,71 +1,128 @@
-const canvas = document.getElementById("circuit");
-const ctx = canvas.getContext("2d");
 
-let width, height, particles = [];
-let frame = 0;
+(() => {
+  "use strict";
 
-function resize() {
-  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  /* =========================
+     CIRCUIT BACKGROUND
+     ========================= */
 
-  width = window.innerWidth;
-  height = window.innerHeight;
+  const canvas = document.getElementById("circuit");
 
-  canvas.width = width * ratio;
-  canvas.height = height * ratio;
+  if (canvas) {
+    const ctx = canvas.getContext("2d");
 
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (ctx) {
+      let width = 0;
+      let height = 0;
+      let particles = [];
+      let frame = 0;
+      let animationId = null;
 
-  particles = Array.from({length: 35}, () => ({
-    x: Math.random() * width,
-    y: Math.random() * height,
-    speed: .3 + Math.random() * .8,
-    size: 1 + Math.random() * 2
-  }));
-}
+      const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
 
-function animate() {
-  ctx.clearRect(0, 0, width, height);
+      function resize() {
+        const ratio = Math.min(
+          window.devicePixelRatio || 1,
+          2
+        );
 
-  frame += .01;
+        width = window.innerWidth;
+        height = window.innerHeight;
 
-  particles.forEach(p => {
-    p.y += p.speed;
+        canvas.width = width * ratio;
+        canvas.height = height * ratio;
 
-    if (p.y > height) {
-      p.y = 0;
-      p.x = Math.random() * width;
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+        particles = Array.from({ length: 35 }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          speed: 0.3 + Math.random() * 0.8,
+          size: 1 + Math.random() * 2
+        }));
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+
+        frame += 0.01;
+
+        particles.forEach(p => {
+          p.y += p.speed;
+
+          if (p.y > height) {
+            p.y = 0;
+            p.x = Math.random() * width;
+          }
+
+          const alpha = 0.15 + Math.sin(frame + p.x) * 0.12;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+
+          ctx.fillStyle =
+            `rgba(25,207,255,${Math.max(0.05, alpha)})`;
+
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x + 35, p.y - 35);
+
+          ctx.strokeStyle = "rgba(25,207,255,.10)";
+          ctx.stroke();
+        });
+
+        if (!reducedMotion) {
+          animationId = requestAnimationFrame(animate);
+        }
+      }
+
+      resize();
+      animate();
+
+      window.addEventListener("resize", resize);
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && animationId !== null) {
+          cancelAnimationFrame(animationId);
+          animationId = null;
+        } else if (!document.hidden && !reducedMotion && animationId === null) {
+          animate();
+        }
+      });
     }
+  }
 
-    const alpha = .15 + Math.sin(frame + p.x) * .12;
+  /* =========================
+     REVEAL ANIMATIONS
+     ========================= */
 
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(25,207,255,${Math.max(.05, alpha)})`;
-    ctx.fill();
+  const revealItems = document.querySelectorAll(".reveal");
 
-    ctx.beginPath();
-    ctx.moveTo(p.x, p.y);
-    ctx.lineTo(p.x + 35, p.y - 35);
-    ctx.strokeStyle = `rgba(25,207,255,.10)`;
-    ctx.stroke();
-  });
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.1
+    });
 
-  requestAnimationFrame(animate);
-}
+    revealItems.forEach(element => {
+      observer.observe(element);
+    });
 
-resize();
-animate();
+  } else {
+    revealItems.forEach(element => {
+      element.classList.add("visible");
+    });
+  }
 
-window.addEventListener("resize", resize);
-
-const observer = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add("show");
-    }
-  });
-});
-
-document.querySelectorAll(".reveal").forEach(el => {
-  observer.observe(el);
-});
+})();
+                        
