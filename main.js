@@ -2,16 +2,12 @@
 const pages = {
   home: {
     title: "الهيكل التسلسلي للذكاء الاصطناعي",
-    subtitle: "اكتشف كيف تتداخل تقنيات الذكاء الاصطناعي وتتطور.",
+    subtitle: "رحلة لفهم العلاقة بين تقنيات الذكاء الاصطناعي من المجال الأوسع إلى التقنيات المتخصصة.",
     sections: [
-      ["ما هو الهيكل التسلسلي؟",
-       "هو تصور يوضح العلاقة بين الذكاء الاصطناعي وفروعه وتقنياته، من المفهوم الأوسع إلى التطبيقات الأكثر تخصصًا."],
-      ["الذكاء الاصطناعي AI",
-       "Artificial Intelligence هو المجال الأوسع الذي يهدف إلى إنشاء أنظمة قادرة على أداء مهام تتطلب عادةً قدرات ذكية."],
-      ["التعلم الآلي ML",
-       "Machine Learning أحد فروع الذكاء الاصطناعي، ويتيح للأنظمة التعلم من البيانات."],
-      ["التعلم العميق DL",
-       "Deep Learning أحد فروع التعلم الآلي، ويستخدم الشبكات العصبية متعددة الطبقات."]
+      ["مرحبًا بك في مشروع AI Hierarchy",
+       "يقدم هذا المشروع خريطة مبسطة توضح كيف ترتبط تقنيات الذكاء الاصطناعي ببعضها، وما الفرق بين فروعها واستخداماتها."],
+      ["كيف تقرأ الهيكل؟",
+       "ابدأ بالذكاء الاصطناعي AI، ثم تعرّف على التعلم الآلي ML والتعلم العميق DL، واكتشف كيف ترتبط بها تقنيات الذكاء الاصطناعي التوليدي GenAI."]
     ]
   },
 
@@ -110,8 +106,6 @@ const pages = {
     title: "اختبر معلوماتك",
     subtitle: "اختبر فهمك للهيكل التسلسلي للذكاء الاصطناعي",
     sections: [
-      ["اختبر نفسك",
-       "أجب عن الأسئلة التفاعلية في هذه الصفحة لمعرفة مدى فهمك للعلاقات بين AI وML وDL وGenAI."],
       ["المراجع",
        "IBM: https://www.ibm.com/think/topics/artificial-intelligence\nGoogle Cloud: https://cloud.google.com/learn/what-is-artificial-intelligence\nNIST: https://www.nist.gov/"]
     ]
@@ -314,9 +308,11 @@ function renderPage() {
           ${data ? data.subtitle : "Choose your intelligent assistant"}
         </p>
 
-        <a class="cta" href="introduction.html">
-          اكتشف المزيد
-        </a>
+        ${currentPage === "home" ? `
+          <a class="cta" href="introduction.html">
+            اكتشف المزيد
+          </a>
+        ` : ""}
       </section>
 
       ${content}
@@ -393,4 +389,3 @@ window.addEventListener("unhandledrejection", function(event) {
 });
 
 renderPage();
-       
