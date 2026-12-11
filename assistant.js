@@ -1,3 +1,4 @@
+
 const assistants = {
   ai: {
     name: "AI Assistant",
@@ -14,6 +15,28 @@ const assistants = {
 };
 
 let selectedAssistant = "ai";
+let isSending = false;
+let isListening = false;
+let speaking = false;
+let autoSpeak = true;
+let lastAssistantReply = "";
+
+const messages = document.getElementById("messages");
+const input = document.getElementById("chat-input");
+const sendBtn = document.getElementById("send-btn");
+const voiceBtn = document.getElementById("voice-btn");
+const speakBtn = document.getElementById("speak-btn");
+
+function addMessage(type, text) {
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+
+  return div;
+}
 
 window.selectAssistant = function(type) {
   if (!assistants[type]) return;
@@ -25,7 +48,8 @@ window.selectAssistant = function(type) {
 
   addMessage(
     "bot",
-    "تم اختيار " + assistants[type].name + ". اكتب سؤالك أو استخدم الميكروفون."
+    "تم اختيار " + assistants[type].name +
+    ". اكتب سؤالك أو تحدث باستخدام الميكروفون."
   );
 
   document.getElementById("assistant-chat").scrollIntoView({
@@ -33,29 +57,61 @@ window.selectAssistant = function(type) {
   });
 };
 
-function addMessage(type, text) {
-  const messages = document.getElementById("messages");
-  const div = document.createElement("div");
+// تحويل الرد إلى صوت
+function speakText(text) {
+  if (!("speechSynthesis" in window) || !text) return;
 
-  div.className = "message " + type;
-  div.textContent = text;
+  speechSynthesis.cancel();
 
-  messages.appendChild(div);
-  messages.scrollTop = messages.scrollHeight;
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "ar-EG";
+  speech.rate = 1;
+  speech.pitch = 1;
+
+  const voices = speechSynthesis.getVoices();
+  const arabicVoice = voices.find(voice =>
+    voice.lang.toLowerCase().startsWith("ar")
+  );
+
+  if (arabicVoice) {
+    speech.voice = arabicVoice;
+  }
+
+  speech.onstart = () => {
+    speaking = true;
+  };
+
+  speech.onend = () => {
+    speaking = false;
+  };
+
+  speech.onerror = () => {
+    speaking = false;
+  };
+
+  speechSynthesis.speak(speech);
 }
 
+// إرسال الرسالة
 async function sendMessage() {
-  const input = document.getElementById("chat-input");
+  if (isSending) return;
+
   const question = input.value.trim();
 
-  if (!question) return;
+  if (!question) {
+    addMessage("bot", "مسمعتش منك أي كلام. اكتب سؤالك أو استخدم الميكروفون.");
+    return;
+  }
+
+  isSending = true;
+  sendBtn.disabled = true;
 
   addMessage("user", question);
   input.value = "";
 
-  try {
-    addMessage("bot", "جاري التفكير...");
+  const thinkingMessage = addMessage("bot", "جاري فهم كلامك والتفكير...");
 
+  try {
     const response = await fetch(
       "https://YOUR-WORKER-URL.workers.dev/chat",
       {
@@ -65,6 +121,7 @@ async function sendMessage() {
         },
         body: JSON.stringify({
           assistant: selectedAssistant,
+          assistantPrompt: assistants[selectedAssistant].prompt,
           message: question
         })
       }
@@ -76,36 +133,64 @@ async function sendMessage() {
 
     const data = await response.json();
 
-    const messages = document.getElementById("messages");
-    messages.lastElementChild.remove();
+    thinkingMessage.remove();
 
-    addMessage("bot", data.reply || "لم يصل رد من المساعد.");
+    if (
+      data.understood === false ||
+      data.needsClarification === true
+    ) {
+      const clarification =
+        data.reply || "مش قادر أفهم قصدك كويس. ممكن توضح كلامك أو تعيده؟";
 
-  } catch (error) {
-    const messages = document.getElementById("messages");
+      lastAssistantReply = clarification;
+      addMessage("bot", clarification);
 
-    if (messages.lastElementChild?.textContent === "جاري التفكير...") {
-      messages.lastElementChild.remove();
+      if (autoSpeak) speakText(clarification);
+      return;
     }
 
-    addMessage(
-      "bot",
-      "تعذر الاتصال بالمساعد. تأكد من إعداد خدمة الذكاء الاصطناعي."
-    );
+    const reply = data.reply;
+
+    if (typeof reply !== "string" || !reply.trim()) {
+      throw new Error("لم يصل رد مفهوم من المساعد.");
+    }
+
+    lastAssistantReply = reply;
+    addMessage("bot", reply);
+
+    if (autoSpeak) {
+      speakText(reply);
+    }
+
+  } catch (error) {
+    thinkingMessage.remove();
+
+    const errorMessage =
+      "حصلت مشكلة في الاتصال بالمساعد. حاول مرة تانية.";
+
+    lastAssistantReply = errorMessage;
+    addMessage("bot", errorMessage);
+
+    if (autoSpeak) speakText(errorMessage);
+
+    console.error(error);
+
+  } finally {
+    isSending = false;
+    sendBtn.disabled = false;
   }
 }
 
-document.getElementById("send-btn").onclick = sendMessage;
+sendBtn.onclick = sendMessage;
 
-document.getElementById("chat-input").addEventListener(
-  "keydown",
-  event => {
-    if (event.key === "Enter") sendMessage();
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    sendMessage();
   }
-);
+});
 
-// Voice recognition
-
+// التعرف على الصوت
 const SpeechRecognition =
   window.SpeechRecognition ||
   window.webkitSpeechRecognition;
@@ -114,61 +199,101 @@ let recognition = null;
 
 if (SpeechRecognition) {
   recognition = new SpeechRecognition();
+
   recognition.lang = "ar-EG";
   recognition.interimResults = false;
+  recognition.continuous = false;
+  recognition.maxAlternatives = 3;
+
+  recognition.onstart = () => {
+    isListening = true;
+    addMessage("bot", "أنا بسمعك... اتكلم بوضوح.");
+  };
 
   recognition.onresult = event => {
-    document.getElementById("chat-input").value =
-      event.results[0][0].transcript;
+    const result = event.results[0][0];
+    const transcript = result.transcript.trim();
+    const confidence = result.confidence;
 
+    if (!transcript) {
+      addMessage("bot", "ملقتش كلام واضح. ممكن تعيد كلامك؟");
+      return;
+    }
+
+    // رفض النتائج شديدة الانخفاض في الثقة فقط
+    if (confidence > 0 && confidence < 0.25) {
+      addMessage(
+        "bot",
+        "الصوت مش واضح كفاية. حاول تتكلم تاني وبهدوء."
+      );
+      return;
+    }
+
+    input.value = transcript;
     sendMessage();
   };
 
-  recognition.onerror = () => {
-    addMessage("bot", "لم أتمكن من التعرف على الكلام.");
+  recognition.onnomatch = () => {
+    addMessage("bot", "مش قادر أتعرف على الكلام. ممكن تعيده؟");
+  };
+
+  recognition.onerror = event => {
+    let message = "حصل خطأ أثناء التعرف على الصوت.";
+
+    if (event.error === "no-speech") {
+      message = "مسـمعتش أي كلام. حاول تتكلم تاني.";
+    } else if (event.error === "not-allowed") {
+      message = "لازم تسمح للموقع باستخدام الميكروفون.";
+    } else if (event.error === "network") {
+      message = "في مشكلة في الاتصال أثناء التعرف على الصوت.";
+    } else if (event.error === "audio-capture") {
+      message = "مش قادر أوصل للميكروفون.";
+    }
+
+    addMessage("bot", message);
+  };
+
+  recognition.onend = () => {
+    isListening = false;
   };
 }
 
-document.getElementById("voice-btn").onclick = () => {
+voiceBtn.onclick = () => {
   if (!recognition) {
     addMessage(
       "bot",
-      "التعرف على الصوت غير مدعوم في هذا المتصفح."
+      "المتصفح الحالي لا يدعم التعرف على الصوت. جرّب Chrome."
     );
     return;
   }
 
-  recognition.start();
+  if (isListening) {
+    recognition.stop();
+    return;
+  }
+
+  try {
+    recognition.start();
+  } catch (error) {
+    addMessage("bot", "استنى لحظة وحاول تشغيل الميكروفون تاني.");
+  }
 };
 
-// Read assistant replies aloud
+// زر تشغيل أو إيقاف قراءة آخر رد
+speakBtn.onclick = () => {
+  if (!("speechSynthesis" in window)) {
+    addMessage("bot", "تشغيل الصوت غير مدعوم في المتصفح.");
+    return;
+  }
 
-let speaking = false;
-
-document.getElementById("speak-btn").onclick = () => {
   if (speaking) {
     speechSynthesis.cancel();
     speaking = false;
     return;
   }
 
-  const messages = document.querySelectorAll(".message.bot");
-
-  if (!messages.length) return;
-
-  const lastMessage = messages[messages.length - 1];
-
-  const speech = new SpeechSynthesisUtterance(
-    lastMessage.textContent
-  );
-
-  speech.lang = "ar-EG";
-  speech.rate = 1;
-
-  speech.onend = () => {
-    speaking = false;
-  };
-
-  speaking = true;
-  speechSynthesis.speak(speech);
+  if (lastAssistantReply) {
+    speakText(lastAssistantReply);
+  }
 };
+        
